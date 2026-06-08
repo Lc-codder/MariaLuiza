@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Você — 12 de Junho</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5F0E8;
+    --dark: #0E0C0A;
+    --red: #C0392B;
+    --rose: #D4829A;
+    --rose-soft: #E8A8BB;
+    --rose-pale: #F2C4D0;
+    --rose-glow: #9B4D6A;
+    --muted: #6B6560;
+    --muted-light: #A09890;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── MUSIC PLAYER ── */
+  #music-player {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: rgba(14,12,10,0.85);
+    border: 1px solid rgba(212,130,154,0.25);
+    border-radius: 3rem;
+    padding: 0.6rem 1.1rem 0.6rem 0.7rem;
+    backdrop-filter: blur(12px);
+  }
+
+  #music-btn {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--rose);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  #music-btn:hover { background: var(--rose-soft); }
+
+  #music-btn svg { width: 0.9rem; height: 0.9rem; fill: #0E0C0A; }
+
+  .music-info { line-height: 1.2; }
+
+  .music-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    font-weight: 400;
+  }
+
+  .music-artist {
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    color: var(--muted-light);
+    text-transform: uppercase;
+  }
+
+  .music-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 1rem;
+    margin-left: 0.3rem;
+  }
+
+  .music-bars span {
+    display: block;
+    width: 2px;
+    background: var(--rose);
+    border-radius: 2px;
+    opacity: 0.3;
+    transition: opacity 0.2s;
+  }
+
+  .music-bars.playing span { opacity: 1; }
+  .music-bars.playing span:nth-child(1) { animation: bar 0.8s 0.0s ease-in-out infinite alternate; }
+  .music-bars.playing span:nth-child(2) { animation: bar 0.8s 0.2s ease-in-out infinite alternate; }
+  .music-bars.playing span:nth-child(3) { animation: bar 0.8s 0.1s ease-in-out infinite alternate; }
+  .music-bars.playing span:nth-child(4) { animation: bar 0.8s 0.3s ease-in-out infinite alternate; }
+
+  @keyframes bar {
+    from { height: 3px; }
+    to   { height: 14px; }
+  }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, #2a0a14 0%, var(--dark) 70%);
+    z-index: 0;
+  }
+
+  .hero-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 14vw, 11rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 1s 0.6s forwards;
+  }
+
+  .hero-name {
+    display: block;
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .hero-subtitle {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-style: italic;
+    color: var(--muted-light);
+    margin-top: 2.5rem;
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 1s 1.3s forwards;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: var(--muted);
+    margin: 0.8rem auto 0;
+    animation: scrollLine 2s 2s ease-in-out infinite;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: clamp(5rem, 12vw, 10rem) clamp(1.5rem, 8vw, 8rem);
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .section-number {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-number::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 40px;
+    background: var(--rose);
+    opacity: 0.4;
+  }
+
+  .big-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 2.5rem;
+  }
+
+  .big-text em { font-style: italic; color: var(--rose); }
+
+  .body-text {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 1.85;
+    color: #C8C0B0;
+    max-width: 640px;
+  }
+
+  .body-text + .body-text { margin-top: 1.5rem; }
+
+  /* ── QUOTE ── */
+  .quote-block {
+    border-left: 2px solid var(--rose-glow);
+    padding: 2rem 0 2rem 2.5rem;
+    margin: 5rem 0;
+  }
+
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+
+  .quote-source {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,130,154,0.25), transparent);
+    margin: 2rem 0;
+  }
+
+  /* ── CAROUSEL ── */
+  #fotos {
+    padding: clamp(4rem, 10vw, 8rem) 0;
+    background: #0B0908;
+    border-top: 1px solid rgba(212,130,154,0.1);
+    border-bottom: 1px solid rgba(212,130,154,0.1);
+    overflow: hidden;
+  }
+
+  .carousel-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 0 2rem;
+  }
+
+  .carousel-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .carousel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--cream);
+  }
+
+  .carousel-wrap {
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1rem 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .carousel-track:active { cursor: grabbing; }
+  .carousel-track::-webkit-scrollbar { display: none; }
+
+  .carousel-slide {
+    scroll-snap-align: center;
+    flex: 0 0 clamp(260px, 75vw, 420px);
+    aspect-ratio: 3/4;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    background: #1a1210;
+    border: 1px solid rgba(212,130,154,0.12);
+  }
+
+  .carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .carousel-slide:hover img { transform: scale(1.04); }
+
+  /* placeholder enquanto não há foto */
+  .slide-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--muted);
+  }
+
+  .slide-placeholder svg { width: 2.5rem; height: 2.5rem; opacity: 0.3; }
+
+  .slide-placeholder p {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    opacity: 0.5;
+    text-align: center;
+    padding: 0 1.5rem;
+  }
+
+  .slide-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem;
+    background: linear-gradient(transparent, rgba(14,12,10,0.85));
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--rose-pale);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .carousel-slide:hover .slide-caption { opacity: 1; }
+
+  .carousel-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 0 2rem;
+  }
+
+  .carousel-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid rgba(212,130,154,0.3);
+    background: transparent;
+    color: var(--rose);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .carousel-btn:hover { background: rgba(212,130,154,0.1); border-color: var(--rose); }
+  .carousel-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  .carousel-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .carousel-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.2s, width 0.2s;
+    cursor: pointer;
+  }
+
+  .carousel-dot.active {
+    background: var(--rose);
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  /* ── STATEMENT ── */
+  .statement {
+    padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 6vw, 5rem);
+    text-align: center;
+    background: #100D0A;
+    border-top: 1px solid rgba(212,130,154,0.1);
+    border-bottom: 1px solid rgba(212,130,154,0.1);
+  }
+
+  .statement-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .statement-text em { font-style: italic; color: var(--rose); }
+
+  .statement-sub {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--muted-light);
+    margin-top: 2rem;
+  }
+
+  /* ── CARTA ── */
+  #carta {
+    padding: clamp(5rem, 12vw, 9rem) clamp(1.5rem, 8vw, 8rem);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .letter-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 3rem;
+  }
+
+  .letter-salutation {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-style: italic;
+    margin-bottom: 2.5rem;
+    color: var(--cream);
+  }
+
+  .letter-body {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    line-height: 1.9;
+    color: #C8C0B0;
+  }
+
+  .letter-body p + p { margin-top: 1.5rem; }
+
+  .letter-signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    margin-top: 3.5rem;
+    color: var(--cream);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 4rem 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(212,130,154,0.1);
+  }
+
+  footer p {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  footer .heart {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    color: var(--rose);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollLine {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.3); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    section { padding: 4rem 1.5rem; }
+    .big-text { font-size: 2.4rem; }
+    .quote-block { padding-left: 1.5rem; }
+    #music-player { bottom: 1rem; right: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PLAYER DE MÚSICA -->
+<div id="music-player">
+  <button id="music-btn" aria-label="Play/Pause">
+    <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+  </button>
+  <div class="music-info">
+    <p class="music-title">2 Much</p>
+    <p class="music-artist">Justin Bieber</p>
+  </div>
+  <div class="music-bars" id="music-bars">
+    <span style="height:4px"></span>
+    <span style="height:10px"></span>
+    <span style="height:6px"></span>
+    <span style="height:12px"></span>
+  </div>
+</div>
+
+<!-- iframe do YouTube escondido -->
+<iframe id="yt-frame"
+  src="https://www.youtube.com/embed/opRP7dMDMFY?autoplay=0&controls=0&loop=1&playlist=opRP7dMDMFY&enablejsapi=1"
+  style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"
+  allow="autoplay"
+  frameborder="0">
+</iframe>
+
+<!-- HERO -->
+<div id="hero">
+  <p class="hero-label">Para a melhor do mundo · Dia dos Namorados</p>
+  <h1 class="hero-title">
+    Para
+    <span class="hero-name">Maria Luiza.</span>
+  </h1>
+  <p class="hero-subtitle">
+    Algumas coisas não cabem em uma carta.<br>
+    Então coloquei aqui.
+  </p>
+  <p class="scroll-hint">Rolar</p>
+</div>
+
+<!-- SEÇÃO I -->
+<section>
+  <p class="section-number reveal">I &nbsp;O amor</p>
+  <h2 class="big-text reveal">
+    Antes de você,<br>
+    ter alguém não parecia<br>
+    <em>tão bom assim.</em>
+  </h2>
+  <p class="body-text reveal">
+    Existem coisas que só aprendemos vivendo, e aprender e viver amando você foi tanto uma dádiva quanto uma bênção.
+    Nosso primeiro beijo, primeiro encontro, primeiro sorriso que eu tirei de você, primeira vez que eu ouvi um "eu te amo" vindo de alguém tão
+    especial, linda e incrível como você, meu amor, são coisas que não têm preço e nem como eu medir o nível de felicidade que eu sinto por ter você
+    na minha vida, e por poder te amar e ser amado por você, é algo tão bom que eu não consigo explicar, mas eu sei que é a melhor coisa que já me aconteceu.
+  </p>
+  <p class="body-text reveal">
+    Ter uma Maria Luiza na vida é algo tão gratificante que todos deveriam ter,
+    mas felizmente eu tenho você só pra mim. E entre todas as mulheres, pessoas e seres humanos,
+    Deus me entregou a mais bela, mais incrível, mais amável, mais carinhosa, mais inteligente e mais fofa de todas.
+  </p>
+</section>
+
+<!-- QUOTE -->
+<div style="max-width:1100px; margin:0 auto; padding: 0 clamp(1.5rem, 8vw, 8rem);">
+  <div class="quote-block reveal">
+    <p class="quote-text">
+      Ainda que eu falasse as línguas dos homens e dos anjos,
+      e não tivesse amor, seria como o metal que soa ou como o sino que tine.
+    </p>
+    <p class="quote-source">1 Coríntios 13:1</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SEÇÃO II -->
+<section>
+  <p class="section-number reveal">II &nbsp;O que aprendi</p>
+  <h2 class="big-text reveal">
+    Você me ensina<br>
+    uma nova beleza de <em>Cristo.</em>
+  </h2>
+  <p class="body-text reveal">
+    Como sou feliz de acompanhar você crescendo na fé, aprendendo a cada dia mais sobre o amor de Deus e como ele se manifesta em você.
+    Você me salva diariamente e me lembra, mesmo eu já sabendo, que existe um Cristo que me ama, que te ama.
+    O seu caminhar, o seu pensamento, a profundidade e a altura do seu amor por Cristo me constrange de uma forma linda.
+    Meu amor, muito obrigado por isso.
+  </p>
+  <p class="body-text reveal">
+    Com você me lembro diariamente que Deus continua cuidando de seus filhos e se demonstrando
+    de diversas formas. Olhar pra você e encontrar Jesus em cada coisa é uma das maiores felicidades
+    que eu poderia ter. Eu te amo mais que tudo, meu amor.
+  </p>
+</section>
+
+<!-- STATEMENT -->
+<div class="statement">
+  <p class="statement-text reveal">
+    Você é a pessoa com quem eu quero<br>
+    <em>viver todas as coisas.</em>
+  </p>
+  <p class="statement-sub reveal">Todo dia. Sem exceção. Tudo que o Pai tem para nós.</p>
+</div>
+
+<!-- SEÇÃO III -->
+<section>
+  <p class="section-number reveal">III &nbsp;O que vem</p>
+  <h2 class="big-text reveal">
+    Ainda tem muita<br>
+    história pra <em>acontecer.</em>
+  </h2>
+  <p class="body-text reveal">
+    Lugares que ainda vamos conhecer. Risadas que ainda não rimos.
+    Dificuldades que vamos atravessar juntos sem saber ainda que conseguimos.
+    Tem tanto pela frente, e eu quero tudo isso com você.
+    Tudo isso será prazeroso, mas você tem que estar lá pra ser bom de verdade.
+  </p>
+  <p class="body-text reveal">
+    O Dia dos Namorados é um dia a mais para demonstrar e lembrar o quanto nos amamos,
+    mas ter você na vida é lembrar que o extraordinário e o convencional com você
+    são todos extraordinários. Cada dia com você é um presente que eu não mereço, mas sou grato demais por receber.
+    Eu te amo muito, minha Maria Luiza, e quero passar o resto da minha vida te amando.
+  </p>
+</section>
+
+<!-- CARROSEL DE FOTOS -->
+<div id="fotos">
+  <div class="carousel-header reveal">
+    <span class="carousel-label">Nós</span>
+    <h2 class="carousel-title">Os nossos momentos</h2>
+  </div>
+
+  <div class="carousel-wrap">
+    <div class="carousel-track" id="carousel-track">
+
+      <!-- SLIDE 1 — substitua o placeholder por uma tag <img src="..."> -->
+      <div class="carousel-slide">
+        <div class="slide-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Foto 1</p>
+        </div>
+        <span class="slide-caption">Adicione uma legenda aqui</span>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div class="carousel-slide">
+        <div class="slide-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Foto 2</p>
+        </div>
+        <span class="slide-caption">Adicione uma legenda aqui</span>
+      </div>
+
+      <!-- SLIDE 3 -->
+      <div class="carousel-slide">
+        <div class="slide-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Foto 3</p>
+        </div>
+        <span class="slide-caption">Adicione uma legenda aqui</span>
+      </div>
+
+      <!-- SLIDE 4 -->
+      <div class="carousel-slide">
+        <div class="slide-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Foto 4</p>
+        </div>
+        <span class="slide-caption">Adicione uma legenda aqui</span>
+      </div>
+
+      <!-- SLIDE 5 -->
+      <div class="carousel-slide">
+        <div class="slide-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Foto 5</p>
+        </div>
+        <span class="slide-caption">Adicione uma legenda aqui</span>
+      </div>
+
+    </div><!-- /carousel-track -->
+  </div><!-- /carousel-wrap -->
+
+  <div class="carousel-nav">
+    <button class="carousel-btn" id="prev-btn" aria-label="Anterior">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="carousel-dots" id="carousel-dots"></div>
+    <button class="carousel-btn" id="next-btn" aria-label="Próximo">
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+</div><!-- /fotos -->
+
+<!-- CARTA -->
+<div id="carta">
+  <p class="letter-label reveal">A carta</p>
+  <p class="letter-salutation reveal">Minha Maria Luiza,</p>
+  <div class="letter-body">
+    <p class="reveal">
+      Espero que minhas singelas palavras nunca fiquem repetitivas ou cansativas, mas que a cada vez
+      você entenda mais sobre o meu amor desesperado por você.
+    </p>
+    <p class="reveal">
+      Obrigado por cada vez que você estava lá, mesmo nos meus momentos mais difíceis,
+      quando eu sinceramente desistiria de conversar comigo naquele dia, você estava lá.
+      Sou eternamente grato por ter uma namorada tão paciente, amorosa e carinhosa como a minha princesa.
+      Serei sempre e almejarei a ser a pessoa mais paciente, amorosa e calorosa com você.
+    </p>
+    <p class="reveal">
+      Hoje, enquanto escrevo isso, me lembro e lembro a você o quanto sou grato pela sua vida.
+      Entre todas as pessoas que eu poderia ter na minha vida, Deus me deu você, e como Deus é bom né, meu amor?
+      Quem imaginaria que em mais um avanço, mais uma viagem, mais um ônibus, lá estaria o amor da minha vida.
+      Eu te amo pra sempre, minha linda, maravilhosa, gata, perfeita, meu bb, minha princesa.
+    </p>
+    <p class="reveal">
+      Feliz Dia dos Namorados. Te amo mais do que sei falar ou pensar,
+      mas vou continuar tentando.
+      Entre todas as almas que Deus me deu, você é a minha preferida, e sempre será, mo.
+    </p>
+  </div>
+  <p class="letter-signature reveal">Com amor, <em>Lucas Daniel</em></p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="heart">♡</p>
+  <p>· Feito com amor ·</p>
+</footer>
+
+<script>
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── MUSIC PLAYER ──
+  let playing = false;
+  const frame = document.getElementById('yt-frame');
+  const btn   = document.getElementById('music-btn');
+  const bars  = document.getElementById('music-bars');
+  const iconPlay  = document.getElementById('icon-play');
+  const iconPause = document.getElementById('icon-pause');
+
+  function sendYT(action) {
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: action, args: [] }), '*');
+  }
+
+  btn.addEventListener('click', () => {
+    playing = !playing;
+    if (playing) {
+      sendYT('playVideo');
+      iconPlay.style.display  = 'none';
+      iconPause.style.display = 'block';
+      bars.classList.add('playing');
+    } else {
+      sendYT('pauseVideo');
+      iconPlay.style.display  = 'block';
+      iconPause.style.display = 'none';
+      bars.classList.remove('playing');
+    }
+  });
+
+  // ── CAROUSEL ──
+  const track = document.getElementById('carousel-track');
+  const slides = track.querySelectorAll('.carousel-slide');
+  const dotsWrap = document.getElementById('carousel-dots');
+  let current = 0;
+
+  // criar dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  });
+
+  function updateDots() {
+    dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides[current].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    updateDots();
+  }
+
+  document.getElementById('prev-btn').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('next-btn').addEventListener('click', () => goTo(current + 1));
+
+  // drag to scroll
+  let startX = 0, scrollLeft = 0, dragging = false;
+  track.addEventListener('mousedown', e => { dragging = true; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft; });
+  track.addEventListener('mousemove', e => { if (!dragging) return; e.preventDefault(); track.scrollLeft = scrollLeft - (e.pageX - track.offsetLeft - startX); });
+  track.addEventListener('mouseup', () => dragging = false);
+  track.addEventListener('mouseleave', () => dragging = false);
+
+  // update dots on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        current = Array.from(slides).indexOf(e.target);
+        updateDots();
+      }
+    });
+  }, { root: track, threshold: 0.6 });
+  slides.forEach(s => io.observe(s));
+</script>
+</body>
+</html>
